@@ -1,0 +1,10 @@
+# Microsoft 365 Agents SDK for Python (requires Python 3.10+)
+microsoft-agents-hosting-core
+microsoft-agents-hosting-aiohttp
+microsoft-agents-authentication-msal
+microsoft-agents-activity
+openai
+python-dotenv
+
+# Tests
+pytest
