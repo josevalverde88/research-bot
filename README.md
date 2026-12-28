@@ -123,6 +123,15 @@ python -m pytest -q
   model call mocked, and cover the failure paths: a failing model call, missing environment
   variables, an oversized input and an unexpected error inside a turn.
 
+## Performance limitation
+
+Each report makes one blocking model call that can take several seconds and is cut at 60 seconds.
+The call runs in a worker thread so the bot keeps accepting messages, but every pending report
+holds one thread until it finishes, and nothing is retried, streamed or cached. Under many
+simultaneous reports, response time grows and the service rate limit is reached first; those
+analysts get the fallback message and must type `report` again. A production build would add
+retries with backoff, streaming and a cache for repeated requests.
+
 ## Known limits
 
 - **Rate limits and timeouts**: the model call has a 60-second timeout. A rate-limit or timeout
@@ -133,6 +142,9 @@ python -m pytest -q
 - **Period**: a single year between 2015 and the current year.
 - **Authentication**: the local setup accepts anonymous messages. A deployed bot needs a real
   service connection (client ID, tenant and credential) and must not allow anonymous access.
+
+Logging: the bot writes through the `logging` module with levels (`LOG_LEVEL`); it has no
+`print` calls.
 
 Tested with Python 3.12, Microsoft 365 Agents SDK 1.11.0 and pytest 9.
 

@@ -102,6 +102,10 @@ def run_pipeline(convo: dict) -> str:
     """Build the request, call the model and return the text.
 
     Any failure (missing variable, outage, rate limit, timeout) returns a readable fallback.
+
+    Performance limitation: this is one blocking call per report, with no retry, streaming or
+    cache. The host runs it in a worker thread, so each pending report holds a thread for up
+    to MODEL_TIMEOUT_SECONDS; under heavy load the service rate limit is reached first.
     """
     try:
         request = build_request(convo)

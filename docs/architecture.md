@@ -72,6 +72,13 @@ stateDiagram-v2
   empty answers all end with the same readable fallback. The raw error is never shown to the analyst.
 - **Host**: the application's error handler catches anything that escapes a handler.
 
+## Performance limitation
+
+One blocking model call per report, with a 60-second timeout and no retry, streaming or cache.
+It runs in a worker thread (`asyncio.to_thread`), so each pending report holds one thread.
+Throughput is bounded by the thread pool and by the service rate limit; past that, analysts
+receive the fallback message.
+
 ## Logging
 
 - Configured once, with a level taken from `LOG_LEVEL` and written to `bot.log`.
